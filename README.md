@@ -1,6 +1,6 @@
 <div align="center">
-  <h1>⚡ DevOps Automation Matrix ⚡</h1>
-  <p><i>Лабораторная работа №4: systemd, bash-скрипты и Ansible</i></p>
+  <h1>⚡ Лабораторная работа №4 ⚡</h1>
+  <p><i>systemd, bash-скрипты и Ansible</i></p>
 
   ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
   ![Ansible](https://img.shields.io/badge/ansible-%231A1918.svg?style=for-the-badge&logo=ansible&logoColor=white)
