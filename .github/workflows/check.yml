@@ -1,0 +1,40 @@
+name: Ansible
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Deploy and check HTTP 200 on localhost
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare local inventory
+        run: |
+          if ! command -v ansible-playbook >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ansible-core
+          fi
+          printf '[lab4]\nlocalhost ansible_connection=local ansible_python_interpreter=/usr/bin/python3\n' > "$RUNNER_TEMP/hosts.ini"
+      - name: Check shell scripts and Ansible syntax
+        run: |
+          bash -n service.sh
+          bash -n lab4-healthcheck.sh
+          ansible-playbook -i "$RUNNER_TEMP/hosts.ini" site.yml --syntax-check
+      - name: Run the playbook on this runner only
+        run: ansible-playbook -i "$RUNNER_TEMP/hosts.ini" site.yml --limit localhost
+      - name: Verify the service and its response
+        run: |
+          systemctl is-enabled lab4-service
+          systemctl is-active lab4-service
+          bash lab4-healthcheck.sh
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -Fx 'Овсянников'
